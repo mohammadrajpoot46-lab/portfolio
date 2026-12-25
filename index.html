@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muhammad Rajpoot — Freelance Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --text: #eef2ff;
+      --muted: #9aa7c2;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --whatsapp: #25d366;
+      --whatsapp-hover: #1ebe5d;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Outfit", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.14), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1080px, 92%); margin: 0 auto; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 15, 23, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; gap: 16px; }
+    .brand { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 700; font-size: 1.35rem; }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 20px; font-size: 0.95rem; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+
+    .hero { padding: 72px 0 48px; display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 32px; align-items: center; }
+    .badge {
+      display: inline-block; padding: 6px 12px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #7dd3fc; font-size: 0.82rem; margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(2rem, 4.4vw, 3.1rem); line-height: 1.14; margin-bottom: 16px; font-weight: 800; }
+    .hero p { color: var(--muted); font-size: 1.02rem; margin-bottom: 24px; max-width: 60ch; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .btn-wa {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--whatsapp); color: #062111; font-weight: 700;
+      padding: 12px 18px; border-radius: 10px;
+    }
+    .btn-wa:hover { background: var(--whatsapp-hover); }
+    .btn-ghost {
+      display: inline-flex; align-items: center; padding: 12px 18px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-weight: 600;
+    }
+
+    .name-card {
+      background: linear-gradient(160deg, rgba(56, 189, 248, 0.13), rgba(18, 24, 38, 0.95) 45%, rgba(129, 140, 248, 0.14));
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 22px; padding: 32px 24px; text-align: center;
+    }
+    .monogram {
+      width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 18px;
+      display: grid; place-items: center; font-family: "Playfair Display", Georgia, serif;
+      font-style: italic; font-size: 1.7rem; font-weight: 700; color: #0b0f17;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+    .stylish-name {
+      font-family: "Playfair Display", Georgia, serif; font-style: italic;
+      font-size: clamp(1.85rem, 3vw, 2.35rem); font-weight: 700; line-height: 1.15;
+      background: linear-gradient(90deg, #ffffff, #7dd3fc, #c4b5fd);
+      -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 8px;
+    }
+    .name-card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+    .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .tag { font-size: 0.78rem; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); }
+
+    section { padding: 48px 0; }
+    .section-head { margin-bottom: 24px; }
+    .section-head h2 { font-size: 1.65rem; margin-bottom: 6px; }
+    .section-head p { color: var(--muted); font-size: 0.96rem; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+    }
+    .card h3 { font-size: 1.15rem; margin-bottom: 6px; }
+    .card p { color: var(--muted); font-size: 0.93rem; }
+    .meta {
+      display: flex; justify-content: space-between; font-size: 0.85rem; color: #cbd5e1;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .wa-sm {
+      display: inline-flex; justify-content: center; align-items: center; width: 100%;
+      padding: 11px 14px; border-radius: 10px; background: var(--whatsapp); color: #062111; font-weight: 700;
+    }
+    .wa-sm:hover { background: var(--whatsapp-hover); }
+
+    .sample-box {
+      height: 165px; border-radius: 12px; border: 1px solid var(--border);
+      padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .sample-data { background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(15, 23, 42, 0.95)); }
+    .sample-video { background: linear-gradient(145deg, rgba(129, 140, 248, 0.18), rgba(15, 23, 42, 0.95)); }
+    .sample-web { background: linear-gradient(145deg, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.95)); }
+    .sample-pill { align-self: flex-start; font-size: 0.74rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); }
+
+    .mini-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; background: rgba(2, 6, 23, 0.65); border-radius: 8px; overflow: hidden; }
+    .mini-table th, .mini-table td { padding: 6px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-align: left; }
+
+    .timeline-bars { display: grid; gap: 8px; }
+    .bar { height: 18px; border-radius: 6px; font-size: 0.72rem; display: flex; align-items: center; padding: 0 8px; font-weight: 600; color: #0b0f17; }
+    .bar-1 { width: 88%; background: #38bdf8; }
+    .bar-2 { width: 65%; background: #a5b4fc; }
+    .bar-3 { width: 78%; background: #86efac; }
+
+    .browser-mock { background: rgba(2, 6, 23, 0.75); border-radius: 10px; padding: 10px; border: 1px solid rgba(255, 255, 255, 0.08); }
+    .dots { display: flex; gap: 5px; margin-bottom: 8px; }
+    .dots i { width: 8px; height: 8px; border-radius: 50%; background: #475569; display: block; }
+    .wire-line { height: 8px; border-radius: 4px; background: rgba(148, 163, 184, 0.35); margin-bottom: 6px; }
+
+    .cta-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(37, 211, 102, 0.12));
+      border: 1px solid var(--border); border-radius: 18px; padding: 32px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    footer { border-top: 1px solid var(--border); padding: 24px 0 40px; color: var(--muted); font-size: 0.9rem; text-align: center; }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 44px; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">Muhammad<span>.</span></a>
+      <nav class="nav-links">
+        <a href="#services">Services</a>
+        <a href="#samples">Work Samples</a>
+        <a href="#order">Order</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div>
+        <div class="badge">Karachi, Pakistan • Fast &amp; Reliable</div>
+        <h1>Data Entry, Video Editing &amp; Websites</h1>
+        <p>Clean spreadsheets, engaging short-form edits, aur responsive websites—seedha WhatsApp par fast turnaround ke saath.</p>
+        <div class="actions">
+          <a class="btn-wa" data-wa="Assalam-o-Alaikum Muhammad, mujhe aapki services ke baray mein baat karni hai.">Order on WhatsApp</a>
+          <a class="btn-ghost" href="#samples">View Work Samples</a>
+        </div>
+      </div>
+
+      <aside class="name-card">
+        <div class="monogram">MR</div>
+        <div class="stylish-name">Muhammad Rajpoot</div>
+        <p>Freelance Specialist</p>
+        <div class="tags">
+          <span class="tag">Data Entry</span>
+          <span class="tag">Video Editing</span>
+          <span class="tag">Websites</span>
+        </div>
+      </aside>
+    </section>
+
+    <section id="services" class="container">
+      <div class="section-head">
+        <h2>Services</h2>
+        <p>Apna kaam chunein aur direct WhatsApp par order place karein.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div>
+            <h3>Data Entry &amp; Sheets</h3>
+            <p>Excel/Google Sheets cleanup, product listings, copy-paste entries, aur formatted reports.</p>
+            <div class="meta"><span>Starting PKR 800</span><span>Same Day</span></div>
+          </div>
+          <a class="wa-sm" data-wa="Assalam-o-Alaikum, mujhe Data Entry & Sheets service order karni hai.">Order via WhatsApp</a>
+        </article>
+        <article class="card">
+          <div>
+            <h3>Video Editing</h3>
+            <p>Reels, Shorts, TikTok edits, captions, cuts, audio sync, aur promo clips.</p>
+            <div class="meta"><span>Starting PKR 1,200</span><span>24 Hours</span></div>
+          </div>
+          <a class="wa-sm" data-wa="Assalam-o-Alaikum, mujhe Video Editing service order karni hai.">Order via WhatsApp</a>
+        </article>
+        <article class="card">
+          <div>
+            <h3>Websites &amp; Landing Pages</h3>
+            <p>Fast responsive portfolio pages, business sites, aur WhatsApp order integration.</p>
+            <div class="meta"><span>Starting PKR 2,500</span><span>1–2 Days</span></div>
+          </div>
+          <a class="wa-sm" data-wa="Assalam-o-Alaikum, mujhe Website / Landing Page order karni hai.">Order via WhatsApp</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="samples" class="container">
+      <div class="section-head">
+        <h2>Work Samples</h2>
+        <p>Teeno categories ke clean layout previews—har order mein revisions shamil hain.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div>
+            <div class="sample-box sample-data">
+              <span class="sample-pill">Data Entry Sample</span>
+              <table class="mini-table">
+                <thead><tr><th>SKU</th><th>Item</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>#101</td><td>Catalog Sheet</td><td>Verified</td></tr>
+                  <tr><td>#102</td><td>Lead List</td><td>Cleaned</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3>Inventory &amp; Lead Sheets</h3>
+            <p>Duplicate removal, proper columns, aur ready-to-import CSV/Excel sheets.</p>
+          </div>
+          <a class="wa-sm" data-wa="Assalam-o-Alaikum, mujhe 'Inventory & Lead Sheets' jaisa data entry kaam karwana hai.">Request Similar</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <div class="sample-box sample-video">
+              <span class="sample-pill">Video Editing Sample</span>
+              <div class="timeline-bars">
+                <div class="bar bar-1">Main Cut + Hook</div>
+                <div class="bar bar-2">Captions &amp; SFX</div>
+                <div class="bar bar-3">Color &amp; Export</div>
+              </div>
+            </div>
+            <h3>Short-Form Reels &amp; Promos</h3>
+            <p>Retention-focused pacing, clean transitions, aur mobile-ready exports.</p>
+          </div>
+          <a class="wa-sm" data-wa="Assalam-o-Alaikum, mujhe 'Short-Form Reels & Promos' jaisi video editing chahiye.">Request Similar</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <div class="sample-box sample-web">
+              <span class="sample-pill">Website Sample</span>
+              <div class="browser-mock">
+                <div class="dots"><i></i><i></i><i></i></div>
+                <div class="wire-line" style="width: 72%; background: #38bdf8;"></div>
+                <div class="wire-line" style="width: 95%;"></div>
+                <div class="wire-line" style="width: 45%; background: #25d366;"></div>
+              </div>
+            </div>
+            <h3>Portfolio &amp; Service Sites</h3>
+            <p>Dark-themed single-page websites with direct WhatsApp quote buttons.</p>
+          </div>
+          <a class="wa-sm" data-wa="Assalam-o-Alaikum, mujhe 'Portfolio & Service Sites' jaisi website banwani hai.">Request Similar</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="order" class="container">
+      <div class="cta-box">
+        <div>
+          <h2>Custom Order Chahiye?</h2>
+          <p style="color: var(--muted);">Apna budget, deadline, aur details bhejein—WhatsApp par reply milega.</p>
+        </div>
+        <a class="btn-wa" data-wa="Assalam-o-Alaikum Muhammad, mere paas ek custom freelance order hai.">Chat on WhatsApp</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">&copy; <span id="year"></span> Muhammad Rajpoot • WhatsApp: 0333-2066170</div>
+  </footer>
+
+  <script>
+    const WHATSAPP_NUMBER = "923332066170";
+    document.querySelectorAll("[data-wa]").forEach((btn) => {
+      const msg = btn.getAttribute("data-wa") || "Assalam-o-Alaikum";
+      btn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      btn.target = "_blank";
+      btn.rel = "noopener noreferrer";
+    });
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
