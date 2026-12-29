@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProofLock — MVP</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
+    .container { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    h2 { margin: 0 0 12px; font-size: 18px; color: #e2e8f0; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="file"] {
+      flex: 1; min-width: 180px; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid #475569; background: #0f172a; color: #f8fafc;
+    }
+    button, .btn {
+      padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer;
+      font-weight: 600; background: #3b82f6; color: #fff; text-decoration: none; display: inline-block;
+    }
+    button.secondary { background: #475569; }
+    button.danger { background: #dc2626; }
+    button.success { background: #16a34a; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    .badge.locked { background: #dc2626; color: #fff; }
+    .badge.unlocked { background: #16a34a; color: #fff; }
+    .muted { color: #94a3b8; font-size: 13px; margin: 4px 0 10px; word-break: break-all; }
+    .file-box { margin-top: 12px; padding: 12px; border-radius: 8px; background: #0f172a; border: 1px dashed #475569; }
+    pre {
+      background: #0f172a; border: 1px solid #334155; border-radius: 8px;
+      padding: 12px; font-size: 12px; color: #cbd5e1; max-height: 220px; overflow: auto; white-space: pre-wrap;
+    }
+    hr { border: 0; border-top: 1px solid #334155; margin: 14px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-row">
+      <h1>ProofLock</h1>
+      <button id="toggleLoginBtn" class="secondary" type="button">Owner Login</button>
+    </div>
+
+    <!-- Owner Controls (hidden when logged out unless toggled) -->
+    <div class="card" id="ownerCard" style="display:none;">
+      <h2>Owner Controls</h2>
+
+      <div id="authLoggedOut">
+        <div class="row">
+          <input id="emailInput" type="email" placeholder="Owner Email" />
+          <input id="passwordInput" type="password" placeholder="Password" />
+          <button id="loginBtn" type="button">Login</button>
+        </div>
+      </div>
+
+      <div id="authLoggedIn" style="display:none;">
+        <p class="muted">Signed in as: <strong id="userEmail"></strong></p>
+        <div class="row">
+          <button id="logoutBtn" class="secondary" type="button">Logout</button>
+          <button id="copyLinkBtn" class="secondary" type="button">Copy Client Link</button>
+        </div>
+        <hr />
+        <h2>Create Locked Proof Link</h2>
+        <div class="row">
+          <input id="newTitle" type="text" placeholder="Title (e.g. Design File)" />
+          <input id="newPath" type="text" placeholder="Storage path (e.g. files/test.zip)" />
+        </div>
+        <div class="row">
+          <input id="newFile" type="file" />
+          <button id="createBtn" type="button">Create / Upload</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Proof Item -->
+    <div class="card">
+      <div class="header-row">
+        <h2>Proof Item</h2>
+        <span id="statusBadge" class="badge locked">LOCKED</span>
+      </div>
+      <p class="muted" id="proofIdText">Proof ID: —</p>
+      <p><strong>Title:</strong> <span id="proofTitle">—</span></p>
+      <p><strong>Proof Ref:</strong> <span id="proofRef">None</span></p>
+
+      <!-- Locked / Unlocked File Box -->
+      <div id="fileBox" class="file-box">Loading file status...</div>
+
+      <hr />
+      <h2>Submit Payment Proof</h2>
+      <div class="row">
+        <input id="refInput" type="text" placeholder="Transaction ID / Note" />
+        <button id="submitRefBtn" type="button">Submit Proof</button>
+      </div>
+
+      <!-- Owner-only Lock / Unlock Buttons -->
+      <div class="row" id="ownerActionButtons" style="display:none; margin-top: 12px;">
+        <button id="unlockBtn" class="success" type="button">Unlock Proof</button>
+        <button id="lockBtn" class="secondary" type="button">Lock Proof</button>
+      </div>
+    </div>
+
+    <!-- Debug Log (Owner only) -->
+    <div class="card" id="debugCard" style="display:none;">
+      <h2>Debug Log</h2>
+      <pre id="debugLog">Ready.</pre>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://lbxqelwdvcbfimpnpwii.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_WZn9Dhumi6nbhwUepNxdCw_ynmeRsAp";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const params = new URLSearchParams(window.location.search);
+    let currentProofId = params.get("id") || "";
+    let currentUser = null;
+    let loginPanelOpen = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function log(title, data) {
+      const time = new Date().toLocaleTimeString();
+      const text = `[${time}] ${title}\n${data ? JSON.stringify(data, null, 2) + "\n\n" : "\n"}`;
+      $("debugLog").textContent = text + $("debugLog").textContent;
+    }
+
+    function updateAuthUI(user) {
+      currentUser = user;
+      const isOwner = Boolean(user);
+
+      $("ownerActionButtons").style.display = isOwner ? "flex" : "none";
+      $("debugCard").style.display = isOwner ? "block" : "none";
+      $("toggleLoginBtn").textContent = isOwner ? "Owner Panel" : (loginPanelOpen ? "Hide Login" : "Owner Login");
+
+      if (isOwner) {
+        $("ownerCard").style.display = "block";
+        $("authLoggedOut").style.display = "none";
+        $("authLoggedIn").style.display = "block";
+        $("userEmail").textContent = user.email;
+      } else {
+        $("ownerCard").style.display = loginPanelOpen ? "block" : "none";
+        $("authLoggedOut").style.display = "block";
+        $("authLoggedIn").style.display = "none";
+      }
+    }
+
+    $("toggleLoginBtn").onclick = () => {
+      if (currentUser) {
+        const card = $("ownerCard");
+        card.style.display = card.style.display === "none" ? "block" : "none";
+        return;
+      }
+      loginPanelOpen = !loginPanelOpen;
+      updateAuthUI(null);
+    };
+
+    $("copyLinkBtn").onclick = async () => {
+      if (!currentProofId) return log("No Proof ID to copy.");
+      const shareUrl = `${window.location.origin}${window.location.pathname}?id=${currentProofId}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        log("Client link copied!", { shareUrl });
+        $("copyLinkBtn").textContent = "Copied!";
+        setTimeout(() => { $("copyLinkBtn").textContent = "Copy Client Link"; }, 1800);
+      } catch {
+        prompt("Copy this client link:", shareUrl);
+      }
+    };
+
+    async function renderProof(proof) {
+      $("proofIdText").textContent = `Proof ID: ${proof.id}`;
+      $("proofTitle").textContent = proof.title || "Untitled";
+      $("proofRef").textContent = proof.proof_ref || "None";
+
+      const isUnlocked = proof.status === "unlocked";
+      $("statusBadge").textContent = isUnlocked ? "UNLOCKED" : "LOCKED";
+      $("statusBadge").className = `badge ${isUnlocked ? "unlocked" : "locked"}`;
+
+      const fileBox = $("fileBox");
+      if (isUnlocked && proof.file_path) {
+        fileBox.innerHTML = "Generating download link...";
+        const { data, error } = await supabaseClient.storage
+          .from("proofs")
+          .createSignedUrl(proof.file_path, 60 * 10);
+
+        if (error) {
+          fileBox.innerHTML = `<span style="color:#f87171;">File link error: ${error.message}</span>`;
+          log("createSignedUrl FAILED", error);
+        } else {
+          fileBox.innerHTML = `<a class="btn success" href="${data.signedUrl}" target="_blank" rel="noopener">Download File</a>`;
+        }
+      } else {
+        fileBox.innerHTML = `<span class="muted">File is <strong>LOCKED</strong>. Unlock proof to download.</span>`;
+      }
+    }
+
+    async function loadProof() {
+      if (!currentProofId) {
+        $("proofIdText").textContent = "Proof ID: missing (?id=UUID URL mein lagao)";
+        $("fileBox").innerHTML = "No proof selected.";
+        return;
+      }
+      const { data, error } = await supabaseClient
+        .from("proofs")
+        .select("*")
+        .eq("id", currentProofId)
+        .single();
+
+      if (error) {
+        log("loadProof FAILED", error);
+        $("proofTitle").textContent = "Error loading proof.";
+        $("fileBox").innerHTML = "Unable to load file status.";
+        return;
+      }
+      await renderProof(data);
+    }
+
+    $("loginBtn").onclick = async () => {
+      const email = $("emailInput").value.trim();
+      const password = $("passwordInput").value;
+      log("Attempting password login...", { email });
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) return log("Login FAILED", error);
+      log("Login success!", { email: data.user.email });
+      loginPanelOpen = false;
+      updateAuthUI(data.user);
+      loadProof();
+    };
+
+    $("logoutBtn").onclick = async () => {
+      await supabaseClient.auth.signOut();
+      loginPanelOpen = false;
+      updateAuthUI(null);
+    };
+
+    $("createBtn").onclick = async () => {
+      if (!currentUser) return log("Not logged in.");
+      const title = $("newTitle").value.trim() || "Untitled Proof";
+      const file = $("newFile").files[0];
+      let filePath = $("newPath").value.trim();
+
+      if (file) {
+        const cleanName = file.name.replace(/\s+/g, "_");
+        filePath = filePath
+          ? `${filePath.replace(/\/$/, "")}/${Date.now()}_${cleanName}`
+          : `${currentUser.id}/${Date.now()}_${cleanName}`;
+
+        const { error: uploadErr } = await supabaseClient.storage
+          .from("proofs")
+          .upload(filePath, file, { upsert: true });
+
+        if (uploadErr) return log("File upload FAILED", uploadErr);
+      }
+
+      if (!filePath) filePath = "placeholder.txt";
+
+      const { data, error } = await supabaseClient
+        .from("proofs")
+        .insert({
+          owner_id: currentUser.id,
+          title,
+          amount_label: "",
+          file_path: filePath,
+          status: "locked",
+          proof_note: ""
+        })
+        .select()
+        .single();
+
+      if (error) return log("createProof FAILED", error);
+
+      currentProofId = data.id;
+      const newUrl = `${window.location.pathname}?id=${data.id}`;
+      window.history.replaceState({}, "", newUrl);
+      log("Proof created!", { id: data.id, file_path: filePath });
+      await renderProof(data);
+    };
+
+    $("submitRefBtn").onclick = async () => {
+      if (!currentProofId) return;
+      const ref = $("refInput").value.trim();
+      if (!ref) return;
+
+      const { data, error } = await supabaseClient
+        .from("proofs")
+        .update({ proof_ref: ref })
+        .eq("id", currentProofId)
+        .select()
+        .single();
+
+      if (error) {
+        if (currentUser) log("submitProof FAILED", error);
+        return;
+      }
+      if (currentUser) log("Proof ref submitted!", { proof_ref: ref });
+      $("refInput").value = "";
+      await renderProof(data);
+    };
+
+    async function setStatus(status) {
+      if (!currentProofId) return log("Missing Proof ID.");
+      const { data, error } = await supabaseClient
+        .from("proofs")
+        .update({ status })
+        .eq("id", currentProofId)
+        .select()
+        .single();
+
+      if (error) return log(`setStatus(${status}) FAILED`, error);
+      log(`Status updated to ${status.toUpperCase()}!`);
+      await renderProof(data);
+    }
+
+    $("unlockBtn").onclick = () => setStatus("unlocked");
+    $("lockBtn").onclick = () => setStatus("locked");
+
+    (async () => {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      updateAuthUI(session?.user || null);
+      await loadProof();
+    })();
+  </script>
+</body>
+</html>
